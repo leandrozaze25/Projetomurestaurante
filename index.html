@@ -118,11 +118,73 @@
       <button type="button" id="botaoPagamento" disabled>Continuar para pagamento</button>
     </section>
 
+    <!-- Tela 5: pagamento externo simulado -->
+    <section class="cartao" id="pagamento">
+      <h2>Pagamento</h2>
+      <p id="resumoPagamento">Complete o carrinho e a identificação para pagar.</p>
+      <p class="aviso">O pagamento é processado por um serviço externo simulado. Nenhum dado real é pedido, enviado ou guardado.</p>
+
+      <div class="opcoes-identificacao">
+        <label class="opcao-identificacao">
+          <input type="radio" name="formaPagamento" value="pix" checked>
+          <span>
+            <strong>Pix</strong>
+            <small>Código fictício e aguardando confirmação do serviço externo.</small>
+          </span>
+        </label>
+
+        <label class="opcao-identificacao">
+          <input type="radio" name="formaPagamento" value="cartao">
+          <span>
+            <strong>Cartão</strong>
+            <small>Use apenas dados fictícios de teste.</small>
+          </span>
+        </label>
+      </div>
+
+      <div id="areaPix">
+        <p><strong>Código Pix fictício:</strong></p>
+        <p class="codigo-pix" id="codigoPix">PIX-TESTE-RAIZES-DO-NORDESTE</p>
+        <p class="aviso">Não pague este código. Ele serve só para demonstrar a tela.</p>
+      </div>
+
+      <div id="areaCartao" hidden>
+        <label for="numeroCartao">Número do cartão de teste</label>
+        <input id="numeroCartao" type="text" inputmode="numeric" autocomplete="off" placeholder="4111 1111 1111 1111">
+
+        <label for="validadeCartao">Validade de teste</label>
+        <input id="validadeCartao" type="text" autocomplete="off" placeholder="12/30">
+
+        <label for="cvvCartao">CVV de teste</label>
+        <input id="cvvCartao" type="text" inputmode="numeric" autocomplete="off" placeholder="123">
+        <p class="aviso">Não digite cartão real. Estes campos não são enviados nem guardados.</p>
+      </div>
+
+      <label for="resultadoSimulado">Resultado da simulação para testes</label>
+      <select id="resultadoSimulado">
+        <option value="aprovado">Aprovado pelo serviço externo</option>
+        <option value="recusado">Recusado</option>
+        <option value="expirado">Pix expirado / não confirmado</option>
+        <option value="falha">Falha de comunicação</option>
+      </select>
+
+      <p id="mensagemPagamento" class="aviso-pontos" aria-live="polite">Pedido aguardando pagamento. Ele só vai para a cozinha depois da aprovação.</p>
+      <button type="button" id="botaoPagar" disabled>Enviar ao serviço externo de pagamento</button>
+    </section>
+
+    <!-- Tela 6: confirmação inicial do pedido -->
+    <section class="cartao" id="confirmacao" hidden>
+      <h2>Pedido confirmado</h2>
+      <p id="mensagemConfirmacao"></p>
+      <p><strong>Código de retirada:</strong> <span id="codigoRetirada"></span></p>
+      <p><strong>Status:</strong> <span id="statusPedido">Recebido</span></p>
+      <p class="aviso">Na próxima etapa, a cozinha/atendente vai atualizar este status.</p>
+    </section>
+
     <!-- Próximas telas que vamos montar juntos no VS Code -->
     <section class="cartao">
       <h2>Próximos passos do protótipo</h2>
       <ol>
-        <li>Pagamento simulado por Pix e cartão</li>
         <li>Status do pedido e código de retirada</li>
         <li>Tela demonstrativa do gerente/matriz</li>
       </ol>

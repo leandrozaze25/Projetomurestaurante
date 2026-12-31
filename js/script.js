@@ -35,11 +35,29 @@ const avisoPontos = document.querySelector("#avisoPontos");
 const resumoIdentificacao = document.querySelector("#resumoIdentificacao");
 const botaoPagamento = document.querySelector("#botaoPagamento");
 const opcoesTipoCliente = document.querySelectorAll('input[name="tipoCliente"]');
+const resumoPagamento = document.querySelector("#resumoPagamento");
+const areaPix = document.querySelector("#areaPix");
+const areaCartao = document.querySelector("#areaCartao");
+const codigoPix = document.querySelector("#codigoPix");
+const numeroCartao = document.querySelector("#numeroCartao");
+const validadeCartao = document.querySelector("#validadeCartao");
+const cvvCartao = document.querySelector("#cvvCartao");
+const resultadoSimulado = document.querySelector("#resultadoSimulado");
+const mensagemPagamento = document.querySelector("#mensagemPagamento");
+const botaoPagar = document.querySelector("#botaoPagar");
+const opcoesFormaPagamento = document.querySelectorAll('input[name="formaPagamento"]');
+const secaoConfirmacao = document.querySelector("#confirmacao");
+const mensagemConfirmacao = document.querySelector("#mensagemConfirmacao");
+const codigoRetirada = document.querySelector("#codigoRetirada");
+const statusPedido = document.querySelector("#statusPedido");
 
 // Carrinho guarda só id e quantidade. Nome e preço vêm da lista de itens.
 let carrinho = [];
 let clienteLogado = null;
 const saldoPontosTeste = 120;
+let pagamentoEmProcessamento = false;
+let pedidoPago = false;
+let codigoPedidoAtual = null;
 
 function formatarPreco(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -171,6 +189,7 @@ function atualizarIdentificacao() {
     resumoIdentificacao.textContent = "Você está pedindo como visitante.";
     avisoPontos.textContent = "Aviso: pedido como visitante não acumula pontos de fidelidade e não fica no histórico.";
     botaoPagamento.disabled = carrinho.length === 0;
+    atualizarPagamento();
     return;
   }
 
@@ -178,6 +197,7 @@ function atualizarIdentificacao() {
     resumoIdentificacao.textContent = "Entre ou crie uma conta de teste para acumular pontos.";
     avisoPontos.textContent = `Com conta e consentimento de fidelidade, este pedido renderia ${pontosDoPedido} pontos após o pagamento aprovado.`;
     botaoPagamento.disabled = true;
+    atualizarPagamento();
     return;
   }
 
@@ -186,6 +206,7 @@ function atualizarIdentificacao() {
     ? `Você vai acumular ${pontosDoPedido} pontos neste pedido após o pagamento aprovado.`
     : "Você está logado, mas não autorizou a fidelidade. Sem esse consentimento, este pedido não acumula pontos.";
   botaoPagamento.disabled = carrinho.length === 0;
+  atualizarPagamento();
 }
 
 function entrarOuCriarConta() {
@@ -204,6 +225,107 @@ function entrarOuCriarConta() {
   senhaCliente.value = "";
   mensagemLogin.textContent = "Conta de teste ativada nesta tela. Nenhum dado foi enviado ou guardado.";
   atualizarIdentificacao();
+}
+
+function formaPagamentoEscolhida() {
+  const opcao = [...opcoesFormaPagamento].find((item) => item.checked);
+  return opcao ? opcao.value : "pix";
+}
+
+function identificacaoPronta() {
+  return tipoClienteEscolhido() === "visitante" || Boolean(clienteLogado);
+}
+
+function atualizarPagamento() {
+  const forma = formaPagamentoEscolhida();
+  const unidade = unidades.find((item) => item.id === selectUnidade.value);
+  areaPix.hidden = forma !== "pix";
+  areaCartao.hidden = forma !== "cartao";
+
+  if (pedidoPago) {
+    resumoPagamento.textContent = `Pedido ${codigoPedidoAtual} pago e liberado para a cozinha.`;
+    botaoPagar.disabled = true;
+    botaoPagar.textContent = "Pagamento já aprovado";
+    return;
+  }
+
+  if (carrinho.length === 0) {
+    resumoPagamento.textContent = "Complete o carrinho e a identificação para pagar.";
+  } else if (!identificacaoPronta()) {
+    resumoPagamento.textContent = "Entre ou crie uma conta de teste, ou continue como visitante, para liberar o pagamento.";
+  } else {
+    resumoPagamento.textContent = `Unidade ${unidade.nome}. Total ${formatarPreco(calcularSubtotal())} via ${forma === "pix" ? "Pix" : "cartão"}.`;
+  }
+
+  botaoPagar.disabled = pagamentoEmProcessamento || carrinho.length === 0 || !identificacaoPronta();
+  botaoPagar.textContent = pagamentoEmProcessamento
+    ? "Aguardando retorno do serviço externo..."
+    : "Enviar ao serviço externo de pagamento";
+}
+
+function validarCartaoTeste() {
+  const numero = numeroCartao.value.replace(/\D/g, "");
+  const validade = validadeCartao.value.trim();
+  const cvv = cvvCartao.value.replace(/\D/g, "");
+  return numero.length >= 12 && /^\d{2}\/\d{2}$/.test(validade) && cvv.length >= 3;
+}
+
+function processarPagamento() {
+  if (pagamentoEmProcessamento || pedidoPago) return;
+
+  if (carrinho.length === 0 || !identificacaoPronta()) {
+    mensagemPagamento.textContent = "Confira o carrinho e a identificação antes de pagar.";
+    atualizarPagamento();
+    return;
+  }
+
+  const forma = formaPagamentoEscolhida();
+  if (forma === "cartao" && !validarCartaoTeste()) {
+    mensagemPagamento.textContent = "Confira os dados fictícios do cartão: número com pelo menos 12 dígitos, validade MM/AA e CVV com 3 dígitos.";
+    return;
+  }
+
+  pagamentoEmProcessamento = true;
+  mensagemPagamento.textContent = forma === "pix"
+    ? "Solicitação enviada. Aguardando confirmação do Pix pelo serviço externo..."
+    : "Solicitação enviada. Processando cartão no serviço externo...";
+  atualizarPagamento();
+
+  setTimeout(() => {
+    pagamentoEmProcessamento = false;
+    const resultado = resultadoSimulado.value;
+
+    if (resultado === "aprovado") {
+      pedidoPago = true;
+      codigoPedidoAtual = `RN-${Math.floor(1000 + Math.random() * 9000)}`;
+      const pontos = Math.floor(calcularSubtotal());
+      const pontuou = tipoClienteEscolhido() === "conta" && clienteLogado && consentimentoFidelidade.checked;
+      mensagemPagamento.textContent = "Pagamento aprovado pelo serviço externo. Pedido liberado para a cozinha.";
+      mensagemConfirmacao.textContent = pontuou
+        ? `Pagamento aprovado. Você acumulou ${pontos} pontos. Novo saldo de teste: ${saldoPontosTeste + pontos} pontos.`
+        : "Pagamento aprovado. Pedido sem acúmulo de pontos, conforme a identificação e o consentimento escolhidos.";
+      codigoRetirada.textContent = codigoPedidoAtual;
+      statusPedido.textContent = "Recebido";
+      secaoConfirmacao.hidden = false;
+      numeroCartao.value = "";
+      validadeCartao.value = "";
+      cvvCartao.value = "";
+      atualizarPagamento();
+      secaoConfirmacao.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    if (resultado === "recusado") {
+      mensagemPagamento.textContent = "Pagamento recusado pelo serviço externo. O pedido não foi para a cozinha. Confira os dados ou troque a forma de pagamento e tente novamente, sem duplicar o pedido.";
+    } else if (resultado === "expirado") {
+      codigoPix.textContent = `PIX-TESTE-RAIZES-${Math.floor(1000 + Math.random() * 9000)}`;
+      mensagemPagamento.textContent = "Pix expirado ou não confirmado. Geramos um novo código fictício. O pedido continua aguardando pagamento e não foi duplicado.";
+    } else {
+      mensagemPagamento.textContent = "Falha de comunicação com o serviço externo. Não foi possível confirmar agora. Tente novamente; o sistema impede pedido e cobrança duplicados.";
+    }
+
+    atualizarPagamento();
+  }, 900);
 }
 
 function limparItensIndisponiveis() {
@@ -251,8 +373,15 @@ consentimentoFidelidade.addEventListener("change", atualizarIdentificacao);
 consentimentoCampanhas.addEventListener("change", atualizarIdentificacao);
 
 botaoPagamento.addEventListener("click", () => {
-  resumoIdentificacao.textContent = "Identificação concluída. Próxima etapa: pagamento simulado por Pix ou cartão.";
+  atualizarPagamento();
+  document.querySelector("#pagamento").scrollIntoView({ behavior: "smooth" });
 });
+
+opcoesFormaPagamento.forEach((opcao) => {
+  opcao.addEventListener("change", atualizarPagamento);
+});
+
+botaoPagar.addEventListener("click", processarPagamento);
 
 selectUnidade.addEventListener("change", () => {
   limparItensIndisponiveis();
@@ -264,7 +393,7 @@ carregarUnidades();
 mostrarCardapio();
 mostrarCarrinho();
 atualizarIdentificacao();
+atualizarPagamento();
 
 // TODO com Leandro:
-// 1. Pagamento simulado Pix/cartão.
-// 2. Status do pedido e tela do gerente/matriz.
+// 1. Status do pedido, cozinha/atendente e tela do gerente/matriz.

@@ -183,6 +183,15 @@ button:disabled {
   font-weight: bold;
 }
 
+.codigo-pix {
+  background: #f7ead9;
+  border: 1px dashed #7a2e12;
+  border-radius: 12px;
+  padding: 14px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
 footer {
   padding: 16px;
   text-align: center;
