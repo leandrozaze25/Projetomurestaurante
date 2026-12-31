@@ -64,12 +64,64 @@
       <button type="button" id="botaoContinuar" disabled>Continuar para identificação</button>
     </section>
 
+    <!-- Tela 4: visitante ou login, fidelidade e LGPD -->
+    <section class="cartao" id="identificacao">
+      <h2>Como você quer continuar?</h2>
+      <p id="resumoIdentificacao">Escolha uma opção para seguir para o pagamento.</p>
+
+      <div class="opcoes-identificacao">
+        <label class="opcao-identificacao">
+          <input type="radio" name="tipoCliente" value="visitante" checked>
+          <span>
+            <strong>Continuar como visitante</strong>
+            <small>Sem criar conta. Este pedido não acumula pontos de fidelidade e não fica no histórico.</small>
+          </span>
+        </label>
+
+        <label class="opcao-identificacao">
+          <input type="radio" name="tipoCliente" value="conta">
+          <span>
+            <strong>Entrar ou criar conta</strong>
+            <small>Acumula 1 ponto a cada R$ 1,00 após o pagamento aprovado.</small>
+          </span>
+        </label>
+      </div>
+
+      <div id="formularioConta" hidden>
+        <label for="nomeCliente">Nome</label>
+        <input id="nomeCliente" type="text" autocomplete="name" placeholder="Seu nome">
+
+        <label for="emailCliente">E-mail</label>
+        <input id="emailCliente" type="email" autocomplete="email" placeholder="voce@exemplo.com">
+
+        <label for="senhaCliente">Senha de teste</label>
+        <input id="senhaCliente" type="password" autocomplete="current-password" placeholder="Não use sua senha real">
+        <p class="aviso">Protótipo acadêmico: nenhum dado é enviado ou guardado. Não digite senha real.</p>
+        <button type="button" id="botaoEntrar">Entrar / criar conta de teste</button>
+        <p id="mensagemLogin" aria-live="polite"></p>
+      </div>
+
+      <fieldset class="consentimentos">
+        <legend>Privacidade e LGPD</legend>
+        <p>Usamos os dados do pedido apenas para preparar, cobrar e entregar. As opções abaixo são separadas:</p>
+        <label>
+          <input type="checkbox" id="consentimentoFidelidade">
+          Quero participar da fidelidade e acumular pontos quando estiver logado.
+        </label>
+        <label>
+          <input type="checkbox" id="consentimentoCampanhas">
+          Quero receber promoções e campanhas. Posso cancelar quando quiser.
+        </label>
+      </fieldset>
+
+      <p id="avisoPontos" class="aviso-pontos" aria-live="polite"></p>
+      <button type="button" id="botaoPagamento" disabled>Continuar para pagamento</button>
+    </section>
+
     <!-- Próximas telas que vamos montar juntos no VS Code -->
     <section class="cartao">
       <h2>Próximos passos do protótipo</h2>
       <ol>
-        <li>Visitante ou login, com aviso de pontos</li>
-        <li>Consentimento LGPD</li>
         <li>Pagamento simulado por Pix e cartão</li>
         <li>Status do pedido e código de retirada</li>
         <li>Tela demonstrativa do gerente/matriz</li>

@@ -46,11 +46,11 @@ label {
   margin: 14px 0 6px;
 }
 
-select, button, textarea {
+select, button, textarea, input {
   font: inherit;
 }
 
-select, textarea {
+select, textarea, input[type="text"], input[type="email"], input[type="password"] {
   width: 100%;
   padding: 12px;
   border: 1px solid #b99b82;
@@ -137,6 +137,52 @@ button:disabled {
   font-size: 1.2rem;
 }
 
+.opcoes-identificacao {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.opcao-identificacao {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  border: 1px solid #ead9c8;
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+}
+
+.opcao-identificacao small {
+  display: block;
+  margin-top: 4px;
+  color: #6b5847;
+  font-weight: normal;
+}
+
+.consentimentos {
+  border: 1px solid #ead9c8;
+  border-radius: 14px;
+  margin: 18px 0;
+  padding: 14px;
+}
+
+.consentimentos label {
+  font-weight: normal;
+}
+
+.aviso {
+  color: #6b5847;
+}
+
+.aviso-pontos {
+  background: #fff3cd;
+  border: 1px solid #f2b705;
+  border-radius: 12px;
+  padding: 12px;
+  font-weight: bold;
+}
+
 footer {
   padding: 16px;
   text-align: center;
@@ -146,5 +192,6 @@ footer {
 /* Desktop e totem: mais colunas, botões continuam grandes para toque. */
 @media (min-width: 720px) {
   .grade-itens { grid-template-columns: repeat(3, 1fr); }
-  select, textarea { max-width: 520px; }
+  select, textarea, input[type="text"], input[type="email"], input[type="password"] { max-width: 520px; }
+  .opcoes-identificacao { grid-template-columns: 1fr 1fr; }
 }

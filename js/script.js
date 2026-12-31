@@ -23,9 +23,23 @@ const subtotalElemento = document.querySelector("#subtotal");
 const descontoElemento = document.querySelector("#desconto");
 const totalElemento = document.querySelector("#total");
 const botaoContinuar = document.querySelector("#botaoContinuar");
+const formularioConta = document.querySelector("#formularioConta");
+const nomeCliente = document.querySelector("#nomeCliente");
+const emailCliente = document.querySelector("#emailCliente");
+const senhaCliente = document.querySelector("#senhaCliente");
+const botaoEntrar = document.querySelector("#botaoEntrar");
+const mensagemLogin = document.querySelector("#mensagemLogin");
+const consentimentoFidelidade = document.querySelector("#consentimentoFidelidade");
+const consentimentoCampanhas = document.querySelector("#consentimentoCampanhas");
+const avisoPontos = document.querySelector("#avisoPontos");
+const resumoIdentificacao = document.querySelector("#resumoIdentificacao");
+const botaoPagamento = document.querySelector("#botaoPagamento");
+const opcoesTipoCliente = document.querySelectorAll('input[name="tipoCliente"]');
 
 // Carrinho guarda só id e quantidade. Nome e preço vêm da lista de itens.
 let carrinho = [];
+let clienteLogado = null;
+const saldoPontosTeste = 120;
 
 function formatarPreco(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -94,12 +108,16 @@ function removerDoCarrinho(id) {
   mostrarCarrinho();
 }
 
-function mostrarCarrinho() {
-  const quantidadeTotal = carrinho.reduce((soma, linha) => soma + linha.quantidade, 0);
-  const subtotal = carrinho.reduce((soma, linha) => {
+function calcularSubtotal() {
+  return carrinho.reduce((soma, linha) => {
     const item = itens.find((produto) => produto.id === linha.id);
     return soma + item.preco * linha.quantidade;
   }, 0);
+}
+
+function mostrarCarrinho() {
+  const quantidadeTotal = carrinho.reduce((soma, linha) => soma + linha.quantidade, 0);
+  const subtotal = calcularSubtotal();
   const desconto = 0;
   const total = subtotal - desconto;
 
@@ -114,6 +132,7 @@ function mostrarCarrinho() {
     if (!mensagemCarrinho.textContent.includes("indisponível")) {
       mensagemCarrinho.textContent = "Seu carrinho está vazio.";
     }
+    atualizarIdentificacao();
     return;
   }
 
@@ -134,6 +153,57 @@ function mostrarCarrinho() {
       </article>
     `;
   }).join("");
+
+  atualizarIdentificacao();
+}
+
+function tipoClienteEscolhido() {
+  const opcao = [...opcoesTipoCliente].find((item) => item.checked);
+  return opcao ? opcao.value : "visitante";
+}
+
+function atualizarIdentificacao() {
+  const tipo = tipoClienteEscolhido();
+  const pontosDoPedido = Math.floor(calcularSubtotal());
+  formularioConta.hidden = tipo !== "conta";
+
+  if (tipo === "visitante") {
+    resumoIdentificacao.textContent = "Você está pedindo como visitante.";
+    avisoPontos.textContent = "Aviso: pedido como visitante não acumula pontos de fidelidade e não fica no histórico.";
+    botaoPagamento.disabled = carrinho.length === 0;
+    return;
+  }
+
+  if (!clienteLogado) {
+    resumoIdentificacao.textContent = "Entre ou crie uma conta de teste para acumular pontos.";
+    avisoPontos.textContent = `Com conta e consentimento de fidelidade, este pedido renderia ${pontosDoPedido} pontos após o pagamento aprovado.`;
+    botaoPagamento.disabled = true;
+    return;
+  }
+
+  resumoIdentificacao.textContent = `Olá, ${clienteLogado.nome}. Saldo de teste: ${saldoPontosTeste} pontos.`;
+  avisoPontos.textContent = consentimentoFidelidade.checked
+    ? `Você vai acumular ${pontosDoPedido} pontos neste pedido após o pagamento aprovado.`
+    : "Você está logado, mas não autorizou a fidelidade. Sem esse consentimento, este pedido não acumula pontos.";
+  botaoPagamento.disabled = carrinho.length === 0;
+}
+
+function entrarOuCriarConta() {
+  const nome = nomeCliente.value.trim();
+  const email = emailCliente.value.trim();
+  const senha = senhaCliente.value;
+
+  if (!nome || !email.includes("@") || senha.length < 4) {
+    mensagemLogin.textContent = "Preencha nome, e-mail válido e uma senha de teste com pelo menos 4 caracteres.";
+    clienteLogado = null;
+    atualizarIdentificacao();
+    return;
+  }
+
+  clienteLogado = { nome, email };
+  senhaCliente.value = "";
+  mensagemLogin.textContent = "Conta de teste ativada nesta tela. Nenhum dado foi enviado ou guardado.";
+  atualizarIdentificacao();
 }
 
 function limparItensIndisponiveis() {
@@ -168,6 +238,22 @@ botaoCarrinho.addEventListener("click", () => {
   document.querySelector("#carrinho").scrollIntoView({ behavior: "smooth" });
 });
 
+botaoContinuar.addEventListener("click", () => {
+  document.querySelector("#identificacao").scrollIntoView({ behavior: "smooth" });
+});
+
+opcoesTipoCliente.forEach((opcao) => {
+  opcao.addEventListener("change", atualizarIdentificacao);
+});
+
+botaoEntrar.addEventListener("click", entrarOuCriarConta);
+consentimentoFidelidade.addEventListener("change", atualizarIdentificacao);
+consentimentoCampanhas.addEventListener("change", atualizarIdentificacao);
+
+botaoPagamento.addEventListener("click", () => {
+  resumoIdentificacao.textContent = "Identificação concluída. Próxima etapa: pagamento simulado por Pix ou cartão.";
+});
+
 selectUnidade.addEventListener("change", () => {
   limparItensIndisponiveis();
   mostrarCardapio();
@@ -177,9 +263,8 @@ selectUnidade.addEventListener("change", () => {
 carregarUnidades();
 mostrarCardapio();
 mostrarCarrinho();
+atualizarIdentificacao();
 
 // TODO com Leandro:
-// 1. Visitante/login e aviso de pontos.
-// 2. LGPD: consentimentos separados.
-// 3. Pagamento simulado Pix/cartão.
-// 4. Status do pedido e tela do gerente/matriz.
+// 1. Pagamento simulado Pix/cartão.
+// 2. Status do pedido e tela do gerente/matriz.
