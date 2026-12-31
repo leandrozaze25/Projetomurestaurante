@@ -127,18 +127,18 @@ function mostrarTela(nome) {
 const textosCanal = {
   app: {
     subtitulo: "Aplicativo: peça pelo celular e retire sem fila",
-    descricao: "Modo aplicativo: tela estreita de celular, jornada rápida e retirada rápida como padrão.",
-    feedback: "Modo aplicativo ativado: layout de celular."
+    descricao: "Modo aplicativo: layout compacto de celular, jornada rápida e retirada rápida como padrão.",
+    feedback: "Modo aplicativo ativado: layout compacto."
   },
   web: {
     subtitulo: "Web: cardápio amplo no computador",
-    descricao: "Modo web: tela larga de computador, cardápio em três colunas e mais espaço para comparar itens.",
+    descricao: "Modo web: tela larga de computador, cardápio em quatro colunas e mais espaço para comparar itens.",
     feedback: "Modo web ativado: layout largo de computador."
   },
   totem: {
     subtitulo: "Totem da loja: toque nos botões grandes",
-    descricao: "Modo totem: letras e botões bem grandes para usar em pé na loja, com retirada no balcão como padrão.",
-    feedback: "Modo totem ativado: botões e letras grandes."
+    descricao: "Modo totem: parecido com a web, usando a largura da tela, mas com botões e letras um pouco maiores para tocar na loja.",
+    feedback: "Modo totem ativado: tela larga e botões um pouco maiores."
   },
   balcao: {
     subtitulo: "Balcão: atendimento assistido pela equipe",

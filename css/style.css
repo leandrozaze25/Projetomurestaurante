@@ -29,14 +29,14 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: 16px 16px 12px;
+  padding: 16px 12px 12px;
   background: linear-gradient(135deg, var(--verde-escuro), var(--verde) 58%, #15917b);
   color: #fff;
   box-shadow: 0 8px 24px rgba(11, 79, 74, 0.24);
 }
 
 .topo-conteudo {
-  width: min(1100px, 100%);
+  width: min(1480px, 100%);
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
@@ -54,7 +54,7 @@ body {
 .subtitulo { margin: 4px 0 0; color: #d9fff4; }
 
 .navegacao {
-  width: min(1100px, 100%);
+  width: min(1480px, 100%);
   margin: 14px auto 0;
   display: flex;
   gap: 8px;
@@ -96,9 +96,9 @@ body {
 }
 
 main {
-  width: min(1100px, 100%);
+  width: min(1480px, 100%);
   margin: 0 auto;
-  padding: 22px 16px 34px;
+  padding: 20px 12px 34px;
 }
 
 .cartao {
@@ -399,61 +399,61 @@ footer {
 /* Aplicativo: estreito, parecido com tela de celular. */
 body.canal-app main,
 body.canal-app .topo-conteudo,
-body.canal-app .navegacao { width: min(760px, 100%); }
+body.canal-app .navegacao { width: min(920px, 100%); }
 
-body.canal-app .grade-itens { grid-template-columns: 1fr; }
+body.canal-app .grade-itens { grid-template-columns: repeat(2, 1fr); }
 body.canal-app .cartao { border-radius: 28px; }
 
 /* Web: aproveita a largura do computador. */
 body.canal-web main,
 body.canal-web .topo-conteudo,
-body.canal-web .navegacao { width: min(1180px, 100%); }
+body.canal-web .navegacao { width: min(1480px, 100%); }
 
-body.canal-web .grade-itens { grid-template-columns: repeat(3, 1fr); }
+body.canal-web .grade-itens { grid-template-columns: repeat(4, 1fr); }
 body.canal-web .seletor-canal { grid-template-columns: repeat(4, 1fr); }
 
 /* Totem: fonte e botões bem grandes para tocar em pé, na loja. */
 body.canal-totem {
-  font-size: 20px;
+  font-size: 18px;
   background: linear-gradient(180deg, #dff5ef, #f7fbf9 420px);
 }
 
 body.canal-totem main,
 body.canal-totem .topo-conteudo,
-body.canal-totem .navegacao { width: min(1020px, 100%); }
+body.canal-totem .navegacao { width: min(1480px, 100%); }
 
-body.canal-totem .marca { font-size: 2.4rem; }
-body.canal-totem .subtitulo { font-size: 1.15rem; }
-body.canal-totem .cartao { border-radius: 32px; padding: 34px; }
-body.canal-totem .grade-itens { grid-template-columns: repeat(2, 1fr); gap: 20px; }
-body.canal-totem .item { padding: 28px; border-width: 2px; }
-body.canal-totem .item h3 { font-size: 1.55rem; }
-body.canal-totem .preco { font-size: 1.6rem; }
+body.canal-totem .marca { font-size: 2.15rem; }
+body.canal-totem .subtitulo { font-size: 1.05rem; }
+body.canal-totem .cartao { border-radius: 26px; padding: 28px; }
+body.canal-totem .grade-itens { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+body.canal-totem .item { padding: 22px; border-width: 2px; }
+body.canal-totem .item h3 { font-size: 1.3rem; }
+body.canal-totem .preco { font-size: 1.35rem; }
 
 body.canal-totem button {
-  min-height: 72px;
-  padding: 18px 26px;
-  font-size: 1.22rem;
-  border-radius: 20px;
+  min-height: 58px;
+  padding: 14px 22px;
+  font-size: 1.08rem;
+  border-radius: 18px;
 }
 
-body.canal-totem .navegacao button { min-height: 64px; }
-body.canal-totem .seletor-canal { grid-template-columns: repeat(2, 1fr); }
+body.canal-totem .navegacao button { min-height: 54px; }
+body.canal-totem .seletor-canal { grid-template-columns: repeat(4, 1fr); }
 body.canal-totem select,
 body.canal-totem textarea,
 body.canal-totem input[type="text"],
 body.canal-totem input[type="email"],
 body.canal-totem input[type="password"] {
-  min-height: 68px;
-  font-size: 1.15rem;
+  min-height: 58px;
+  font-size: 1.05rem;
   border-width: 2px;
 }
 
-body.canal-totem .opcao-identificacao { padding: 24px; border-width: 2px; }
+body.canal-totem .opcao-identificacao { padding: 20px; border-width: 2px; }
 body.canal-totem input[type="radio"],
 body.canal-totem input[type="checkbox"] {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   flex: 0 0 auto;
 }
 
@@ -468,14 +468,22 @@ body.canal-balcao {
 
 body.canal-balcao main,
 body.canal-balcao .topo-conteudo,
-body.canal-balcao .navegacao { width: min(1180px, 100%); }
+body.canal-balcao .navegacao { width: min(1480px, 100%); }
 
-body.canal-balcao .grade-itens { grid-template-columns: repeat(3, 1fr); }
+body.canal-balcao .grade-itens { grid-template-columns: repeat(4, 1fr); }
 body.canal-balcao .cartao { border-radius: 16px; box-shadow: 0 8px 22px rgba(30, 58, 138, 0.12); }
 body.canal-balcao button { padding: 10px 15px; }
 body.canal-balcao .seletor-canal { grid-template-columns: repeat(4, 1fr); }
 
+@media (max-width: 1050px) {
+  body.canal-web .grade-itens,
+  body.canal-balcao .grade-itens,
+  body.canal-totem .grade-itens { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 640px) {
+  body.canal-app .grade-itens { grid-template-columns: 1fr; }
+  body.canal-totem .seletor-canal { grid-template-columns: repeat(2, 1fr); }
   body.canal-web .grade-itens,
   body.canal-balcao .grade-itens,
   body.canal-totem .grade-itens { grid-template-columns: 1fr; }
