@@ -491,3 +491,26 @@ body.canal-balcao .seletor-canal { grid-template-columns: repeat(4, 1fr); }
   body.canal-web .seletor-canal,
   body.canal-balcao .seletor-canal { grid-template-columns: repeat(2, 1fr); }
 }
+
+
+.foto-prato {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  display: block;
+  background: var(--verde-claro);
+}
+
+.creditos-imagens {
+  margin-top: 18px;
+  color: var(--texto-suave);
+  font-size: 0.92rem;
+}
+
+.creditos-imagens summary {
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--verde-escuro);
+}
