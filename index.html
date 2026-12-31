@@ -172,20 +172,41 @@
       <button type="button" id="botaoPagar" disabled>Enviar ao serviço externo de pagamento</button>
     </section>
 
-    <!-- Tela 6: confirmação inicial do pedido -->
+    <!-- Tela 6: confirmação e acompanhamento do pedido -->
     <section class="cartao" id="confirmacao" hidden>
       <h2>Pedido confirmado</h2>
       <p id="mensagemConfirmacao"></p>
       <p><strong>Código de retirada:</strong> <span id="codigoRetirada"></span></p>
       <p><strong>Status:</strong> <span id="statusPedido">Recebido</span></p>
-      <p class="aviso">Na próxima etapa, a cozinha/atendente vai atualizar este status.</p>
+      <ol class="linha-status" id="linhaStatus">
+        <li data-status="recebido">Recebido</li>
+        <li data-status="preparo">Em preparo</li>
+        <li data-status="pronto">Pronto para retirada</li>
+        <li data-status="retirado">Retirado</li>
+      </ol>
+      <p id="mensagemStatus" aria-live="polite"></p>
+    </section>
+
+    <!-- Tela 7: fila da cozinha e do atendente -->
+    <section class="cartao" id="cozinha">
+      <h2>Cozinha e atendente</h2>
+      <p>Fila demonstrativa da unidade. Só entram pedidos com pagamento aprovado.</p>
+      <div id="filaPedidos"></div>
+
+      <label for="motivoCancelamento">Motivo para cancelar o pedido atual</label>
+      <select id="motivoCancelamento">
+        <option value="">Selecione um motivo</option>
+        <option value="Cliente desistiu">Cliente desistiu</option>
+        <option value="Item ficou indisponível">Item ficou indisponível</option>
+        <option value="Erro no pedido">Erro no pedido</option>
+      </select>
+      <p id="mensagemCozinha" aria-live="polite"></p>
     </section>
 
     <!-- Próximas telas que vamos montar juntos no VS Code -->
     <section class="cartao">
       <h2>Próximos passos do protótipo</h2>
       <ol>
-        <li>Status do pedido e código de retirada</li>
         <li>Tela demonstrativa do gerente/matriz</li>
       </ol>
     </section>

@@ -50,6 +50,14 @@ const secaoConfirmacao = document.querySelector("#confirmacao");
 const mensagemConfirmacao = document.querySelector("#mensagemConfirmacao");
 const codigoRetirada = document.querySelector("#codigoRetirada");
 const statusPedido = document.querySelector("#statusPedido");
+const selectCanal = document.querySelector("#canal");
+const selectRetirada = document.querySelector("#retirada");
+const observacaoPedido = document.querySelector("#observacao");
+const linhaStatus = document.querySelector("#linhaStatus");
+const mensagemStatus = document.querySelector("#mensagemStatus");
+const filaPedidos = document.querySelector("#filaPedidos");
+const motivoCancelamento = document.querySelector("#motivoCancelamento");
+const mensagemCozinha = document.querySelector("#mensagemCozinha");
 
 // Carrinho guarda só id e quantidade. Nome e preço vêm da lista de itens.
 let carrinho = [];
@@ -58,6 +66,19 @@ const saldoPontosTeste = 120;
 let pagamentoEmProcessamento = false;
 let pedidoPago = false;
 let codigoPedidoAtual = null;
+let pedidoAtual = null;
+const rotulosStatus = {
+  recebido: "Recebido",
+  preparo: "Em preparo",
+  pronto: "Pronto para retirada",
+  retirado: "Retirado",
+  cancelado: "Cancelado"
+};
+const ordemStatus = ["recebido", "preparo", "pronto", "retirado"];
+let fila = [
+  { codigo: "RN-1024", unidade: "Recife - Matriz", canal: "totem", retirada: "balcao", itens: ["1x Tapioca de carne seca"], total: 22.9, status: "preparo", observacao: "" },
+  { codigo: "RN-1025", unidade: "Recife - Matriz", canal: "app", retirada: "rapida", itens: ["1x Cuscuz recheado", "1x Suco de cajá"], total: 27.8, status: "pronto", observacao: "Pouco açúcar no suco" }
+];
 
 function formatarPreco(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -307,6 +328,7 @@ function processarPagamento() {
       codigoRetirada.textContent = codigoPedidoAtual;
       statusPedido.textContent = "Recebido";
       secaoConfirmacao.hidden = false;
+      criarPedidoAtual(codigoPedidoAtual);
       numeroCartao.value = "";
       validadeCartao.value = "";
       cvvCartao.value = "";
@@ -326,6 +348,96 @@ function processarPagamento() {
 
     atualizarPagamento();
   }, 900);
+}
+
+function criarPedidoAtual(codigo) {
+  const unidade = unidades.find((item) => item.id === selectUnidade.value);
+  pedidoAtual = {
+    codigo,
+    unidade: unidade.nome,
+    canal: selectCanal.value,
+    retirada: selectRetirada.value,
+    itens: carrinho.map((linha) => {
+      const item = itens.find((produto) => produto.id === linha.id);
+      return `${linha.quantidade}x ${item.nome}`;
+    }),
+    total: calcularSubtotal(),
+    status: "recebido",
+    observacao: observacaoPedido.value.trim()
+  };
+  fila = [pedidoAtual, ...fila];
+  mostrarFila();
+  mostrarStatusCliente();
+}
+
+function mostrarStatusCliente() {
+  if (!pedidoAtual) return;
+  statusPedido.textContent = rotulosStatus[pedidoAtual.status];
+  const indiceAtual = ordemStatus.indexOf(pedidoAtual.status);
+
+  linhaStatus.querySelectorAll("li").forEach((item) => {
+    const indice = ordemStatus.indexOf(item.dataset.status);
+    item.classList.toggle("ativo", indice === indiceAtual);
+    item.classList.toggle("concluido", indiceAtual >= 0 && indice < indiceAtual);
+  });
+
+  const mensagens = {
+    recebido: "Pedido recebido pela cozinha.",
+    preparo: "Seu pedido está sendo preparado.",
+    pronto: `Pedido pronto. Informe o código ${pedidoAtual.codigo} na retirada.`,
+    retirado: "Retirada confirmada pelo atendente. Bom apetite!",
+    cancelado: "Pedido cancelado pela unidade. O motivo fica registrado para auditoria."
+  };
+  mensagemStatus.textContent = mensagens[pedidoAtual.status];
+}
+
+function textoBotaoStatus(pedido) {
+  if (pedido.status === "recebido") return "Iniciar preparo";
+  if (pedido.status === "preparo") return "Marcar pronto";
+  if (pedido.status === "pronto") return "Confirmar retirada";
+  return "Finalizado";
+}
+
+function mostrarFila() {
+  filaPedidos.innerHTML = fila.map((pedido) => `
+    <article class="pedido-fila">
+      <h3>${pedido.codigo} - ${rotulosStatus[pedido.status]}</h3>
+      <p>${pedido.unidade} | canal: ${pedido.canal} | retirada: ${pedido.retirada === "rapida" ? "rápida" : "balcão"}</p>
+      <p>${pedido.itens.join(", ")}</p>
+      ${pedido.observacao ? `<p><strong>Observação:</strong> ${pedido.observacao}</p>` : ""}
+      <p><strong>Total:</strong> ${formatarPreco(pedido.total)}</p>
+      <div class="acoes-pedido">
+        <button type="button" data-avancar="${pedido.codigo}" ${["retirado", "cancelado"].includes(pedido.status) ? "disabled" : ""}>${textoBotaoStatus(pedido)}</button>
+        ${pedidoAtual && pedido.codigo === pedidoAtual.codigo && !["retirado", "cancelado"].includes(pedido.status)
+          ? `<button type="button" class="botao-remover" data-cancelar="${pedido.codigo}">Cancelar pedido atual</button>`
+          : ""}
+      </div>
+    </article>
+  `).join("");
+}
+
+function avancarStatus(codigo) {
+  const pedido = fila.find((item) => item.codigo === codigo);
+  if (!pedido) return;
+  const indice = ordemStatus.indexOf(pedido.status);
+  if (indice < 0 || indice >= ordemStatus.length - 1) return;
+  pedido.status = ordemStatus[indice + 1];
+  mensagemCozinha.textContent = `Pedido ${pedido.codigo} atualizado para ${rotulosStatus[pedido.status]}.`;
+  mostrarFila();
+  mostrarStatusCliente();
+}
+
+function cancelarPedidoAtual() {
+  if (!pedidoAtual || ["retirado", "cancelado"].includes(pedidoAtual.status)) return;
+  if (!motivoCancelamento.value) {
+    mensagemCozinha.textContent = "Selecione o motivo do cancelamento para registrar na auditoria.";
+    return;
+  }
+  pedidoAtual.status = "cancelado";
+  pedidoAtual.motivoCancelamento = motivoCancelamento.value;
+  mensagemCozinha.textContent = `Pedido ${pedidoAtual.codigo} cancelado. Motivo registrado: ${motivoCancelamento.value}.`;
+  mostrarFila();
+  mostrarStatusCliente();
 }
 
 function limparItensIndisponiveis() {
@@ -383,6 +495,13 @@ opcoesFormaPagamento.forEach((opcao) => {
 
 botaoPagar.addEventListener("click", processarPagamento);
 
+filaPedidos.addEventListener("click", (evento) => {
+  const avancar = evento.target.closest("[data-avancar]");
+  const cancelar = evento.target.closest("[data-cancelar]");
+  if (avancar) avancarStatus(avancar.dataset.avancar);
+  if (cancelar) cancelarPedidoAtual();
+});
+
 selectUnidade.addEventListener("change", () => {
   limparItensIndisponiveis();
   mostrarCardapio();
@@ -394,6 +513,7 @@ mostrarCardapio();
 mostrarCarrinho();
 atualizarIdentificacao();
 atualizarPagamento();
+mostrarFila();
 
 // TODO com Leandro:
-// 1. Status do pedido, cozinha/atendente e tela do gerente/matriz.
+// 1. Tela demonstrativa do gerente/matriz.

@@ -192,6 +192,47 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
+.linha-status {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.linha-status li {
+  border: 1px solid #ead9c8;
+  border-radius: 999px;
+  padding: 10px 14px;
+  color: #6b5847;
+}
+
+.linha-status li.ativo {
+  background: #7a2e12;
+  color: #fff;
+  font-weight: bold;
+}
+
+.linha-status li.concluido {
+  background: #e7f4e4;
+  color: #24551f;
+  font-weight: bold;
+}
+
+.pedido-fila {
+  border: 1px solid #ead9c8;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.pedido-fila h3 { margin: 0 0 6px; }
+.acoes-pedido {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
 footer {
   padding: 16px;
   text-align: center;
