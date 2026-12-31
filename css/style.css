@@ -46,11 +46,11 @@ label {
   margin: 14px 0 6px;
 }
 
-select, button {
+select, button, textarea {
   font: inherit;
 }
 
-select {
+select, textarea {
   width: 100%;
   padding: 12px;
   border: 1px solid #b99b82;
@@ -90,6 +90,53 @@ button:disabled {
 .preco { font-weight: bold; }
 .indisponivel { color: #9b1c1c; font-weight: bold; }
 
+.linha-carrinho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #ead9c8;
+  padding: 12px 0;
+}
+
+.linha-carrinho h3 { margin: 0 0 4px; }
+.linha-carrinho p { margin: 0; }
+
+.controles-quantidade {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.controles-quantidade button {
+  min-width: 42px;
+  padding: 9px 12px;
+}
+
+.botao-remover {
+  background: #fff;
+  border: 1px solid #9b1c1c;
+  color: #9b1c1c;
+}
+
+.resumo-pedido {
+  margin: 18px 0;
+  border-top: 1px solid #ead9c8;
+  padding-top: 10px;
+}
+
+.resumo-pedido p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.resumo-pedido .total {
+  font-size: 1.2rem;
+}
+
 footer {
   padding: 16px;
   text-align: center;
@@ -99,5 +146,5 @@ footer {
 /* Desktop e totem: mais colunas, botões continuam grandes para toque. */
 @media (min-width: 720px) {
   .grade-itens { grid-template-columns: repeat(3, 1fr); }
-  select { max-width: 520px; }
+  select, textarea { max-width: 520px; }
 }

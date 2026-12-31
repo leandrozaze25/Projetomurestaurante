@@ -16,6 +16,16 @@ const itens = [
 const selectUnidade = document.querySelector("#unidade");
 const listaItens = document.querySelector("#listaItens");
 const avisoUnidade = document.querySelector("#avisoUnidade");
+const botaoCarrinho = document.querySelector("#botaoCarrinho");
+const listaCarrinho = document.querySelector("#listaCarrinho");
+const mensagemCarrinho = document.querySelector("#mensagemCarrinho");
+const subtotalElemento = document.querySelector("#subtotal");
+const descontoElemento = document.querySelector("#desconto");
+const totalElemento = document.querySelector("#total");
+const botaoContinuar = document.querySelector("#botaoContinuar");
+
+// Carrinho guarda só id e quantidade. Nome e preço vêm da lista de itens.
+let carrinho = [];
 
 function formatarPreco(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -47,14 +57,129 @@ function mostrarCardapio() {
   }).join("");
 }
 
-selectUnidade.addEventListener("change", mostrarCardapio);
+function adicionarAoCarrinho(id) {
+  const item = itens.find((produto) => produto.id === id);
+  const unidadeAtual = selectUnidade.value;
+
+  if (!item || !item.unidades.includes(unidadeAtual)) {
+    mensagemCarrinho.textContent = "Este item não está disponível na unidade escolhida.";
+    return;
+  }
+
+  const linha = carrinho.find((produto) => produto.id === id);
+  if (linha) {
+    linha.quantidade += 1;
+  } else {
+    carrinho.push({ id, quantidade: 1 });
+  }
+
+  mensagemCarrinho.textContent = `${item.nome} foi adicionado ao carrinho.`;
+  mostrarCarrinho();
+}
+
+function alterarQuantidade(id, mudanca) {
+  const linha = carrinho.find((produto) => produto.id === id);
+  if (!linha) return;
+
+  linha.quantidade += mudanca;
+  if (linha.quantidade <= 0) {
+    carrinho = carrinho.filter((produto) => produto.id !== id);
+  }
+
+  mostrarCarrinho();
+}
+
+function removerDoCarrinho(id) {
+  carrinho = carrinho.filter((produto) => produto.id !== id);
+  mostrarCarrinho();
+}
+
+function mostrarCarrinho() {
+  const quantidadeTotal = carrinho.reduce((soma, linha) => soma + linha.quantidade, 0);
+  const subtotal = carrinho.reduce((soma, linha) => {
+    const item = itens.find((produto) => produto.id === linha.id);
+    return soma + item.preco * linha.quantidade;
+  }, 0);
+  const desconto = 0;
+  const total = subtotal - desconto;
+
+  botaoCarrinho.textContent = `Carrinho (${quantidadeTotal})`;
+  subtotalElemento.textContent = formatarPreco(subtotal);
+  descontoElemento.textContent = formatarPreco(desconto);
+  totalElemento.textContent = formatarPreco(total);
+  botaoContinuar.disabled = carrinho.length === 0;
+
+  if (carrinho.length === 0) {
+    listaCarrinho.innerHTML = "";
+    if (!mensagemCarrinho.textContent.includes("indisponível")) {
+      mensagemCarrinho.textContent = "Seu carrinho está vazio.";
+    }
+    return;
+  }
+
+  listaCarrinho.innerHTML = carrinho.map((linha) => {
+    const item = itens.find((produto) => produto.id === linha.id);
+    return `
+      <article class="linha-carrinho">
+        <div>
+          <h3>${item.nome}</h3>
+          <p>${formatarPreco(item.preco)} cada - subtotal ${formatarPreco(item.preco * linha.quantidade)}</p>
+        </div>
+        <div class="controles-quantidade">
+          <button type="button" data-diminuir="${item.id}" aria-label="Diminuir quantidade de ${item.nome}">-</button>
+          <strong>${linha.quantidade}</strong>
+          <button type="button" data-aumentar="${item.id}" aria-label="Aumentar quantidade de ${item.nome}">+</button>
+          <button type="button" class="botao-remover" data-remover="${item.id}">Remover</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function limparItensIndisponiveis() {
+  const unidadeAtual = selectUnidade.value;
+  const antes = carrinho.length;
+  carrinho = carrinho.filter((linha) => {
+    const item = itens.find((produto) => produto.id === linha.id);
+    return item.unidades.includes(unidadeAtual);
+  });
+
+  if (carrinho.length < antes) {
+    mensagemCarrinho.textContent = "Alguns itens foram removidos porque não estão disponíveis nesta unidade.";
+  }
+}
+
+listaItens.addEventListener("click", (evento) => {
+  const botao = evento.target.closest("[data-adicionar]");
+  if (botao) adicionarAoCarrinho(Number(botao.dataset.adicionar));
+});
+
+listaCarrinho.addEventListener("click", (evento) => {
+  const aumentar = evento.target.closest("[data-aumentar]");
+  const diminuir = evento.target.closest("[data-diminuir]");
+  const remover = evento.target.closest("[data-remover]");
+
+  if (aumentar) alterarQuantidade(Number(aumentar.dataset.aumentar), 1);
+  if (diminuir) alterarQuantidade(Number(diminuir.dataset.diminuir), -1);
+  if (remover) removerDoCarrinho(Number(remover.dataset.remover));
+});
+
+botaoCarrinho.addEventListener("click", () => {
+  document.querySelector("#carrinho").scrollIntoView({ behavior: "smooth" });
+});
+
+selectUnidade.addEventListener("change", () => {
+  limparItensIndisponiveis();
+  mostrarCardapio();
+  mostrarCarrinho();
+});
 
 carregarUnidades();
 mostrarCardapio();
+mostrarCarrinho();
 
 // TODO com Leandro:
-// 1. Carrinho: adicionar, remover, quantidade e total.
-// 2. Visitante/login e aviso de pontos.
-// 3. LGPD: consentimentos separados.
-// 4. Pagamento simulado Pix/cartão.
-// 5. Status do pedido e tela do gerente/matriz.
+// 1. Visitante/login e aviso de pontos.
+// 2. LGPD: consentimentos separados.
+// 3. Pagamento simulado Pix/cartão.
+// 4. Status do pedido e tela do gerente/matriz.

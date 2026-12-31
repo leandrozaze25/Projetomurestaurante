@@ -40,11 +40,34 @@
       <div id="listaItens" class="grade-itens"></div>
     </section>
 
+    <!-- Tela 3: carrinho e revisão do pedido -->
+    <section class="cartao" id="carrinho">
+      <h2>Carrinho</h2>
+      <p id="mensagemCarrinho" aria-live="polite">Seu carrinho está vazio.</p>
+      <div id="listaCarrinho"></div>
+
+      <label for="retirada">Forma de retirada</label>
+      <select id="retirada">
+        <option value="balcao">Retirar no balcão</option>
+        <option value="rapida">Retirada rápida</option>
+      </select>
+
+      <label for="observacao">Observação do pedido</label>
+      <textarea id="observacao" rows="3" placeholder="Ex.: sem coentro, pouco açúcar..."></textarea>
+
+      <div class="resumo-pedido">
+        <p><span>Subtotal</span><strong id="subtotal">R$ 0,00</strong></p>
+        <p><span>Desconto</span><strong id="desconto">R$ 0,00</strong></p>
+        <p class="total"><span>Total</span><strong id="total">R$ 0,00</strong></p>
+      </div>
+
+      <button type="button" id="botaoContinuar" disabled>Continuar para identificação</button>
+    </section>
+
     <!-- Próximas telas que vamos montar juntos no VS Code -->
     <section class="cartao">
       <h2>Próximos passos do protótipo</h2>
       <ol>
-        <li>Carrinho e revisão do pedido</li>
         <li>Visitante ou login, com aviso de pontos</li>
         <li>Consentimento LGPD</li>
         <li>Pagamento simulado por Pix e cartão</li>
