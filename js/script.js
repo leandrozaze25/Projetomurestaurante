@@ -6,11 +6,11 @@ const unidades = [
 ];
 
 const itens = [
-  { id: 1, nome: "Cuscuz recheado", descricao: "Cuscuz com queijo coalho e manteiga de garrafa.", preco: 18.9, imagem: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Cuscuz_nordestino.jpg/960px-Cuscuz_nordestino.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20250522145429", alt: "Cuscuz nordestino de milho na cuscuzeira", unidades: ["recife", "fortaleza", "salvador"] },
-  { id: 2, nome: "Tapioca de carne seca", descricao: "Tapioca com carne seca desfiada e queijo.", preco: 22.9, imagem: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Tapioca_de_trancoso_2.jpg/960px-Tapioca_de_trancoso_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20200228231109", alt: "Tapioca recheada sendo preparada na frigideira", unidades: ["recife", "fortaleza"] },
+  { id: 1, nome: "Cuscuz recheado", descricao: "Cuscuz com queijo coalho e manteiga de garrafa.", preco: 18.9, imagem: "https://cdn.pixabay.com/photo/2020/07/04/21/45/cuscus-5371034_1280.jpg", alt: "Cuscuz nordestino de milho servido no prato", unidades: ["recife", "fortaleza", "salvador"] },
+  { id: 2, nome: "Tapioca de carne seca", descricao: "Tapioca com carne seca desfiada e queijo.", preco: 22.9, imagem: "https://images.pexels.com/photos/11094180/pexels-photo-11094180.jpeg?auto=compress&w=1260&h=750&dpr=1", alt: "Tapioca recheada servida em tábua de madeira", unidades: ["recife", "fortaleza"] },
   { id: 3, nome: "Bolo de macaxeira", descricao: "Fatia de bolo de macaxeira com coco.", preco: 9.9, imagem: "https://amesadeprosa.com.br/wp-content/uploads/2026/11/bolo-de-macaxeira-1000x720.webp", alt: "Pedaços de bolo de macaxeira com coco", unidades: ["recife", "fortaleza", "salvador"] },
-  { id: 4, nome: "Suco de cajá", descricao: "Suco regional gelado, 400 ml.", preco: 8.9, imagem: "https://images.pexels.com/photos/12987271/pexels-photo-12987271.jpeg?auto=compress&w=1260&h=750&dpr=1", alt: "Copo de suco amarelo gelado com gelo", unidades: ["recife", "salvador"] },
-  { id: 5, nome: "Canjica junina", descricao: "Item sazonal do período junino.", preco: 11.9, imagem: "https://upload.wikimedia.org/wikipedia/commons/4/48/Canjica1.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original", alt: "Canjica junina com canela em travessa de vidro", unidades: ["recife"], sazonal: true }
+  { id: 4, nome: "Suco de cajá", descricao: "Suco regional gelado, 400 ml.", preco: 8.9, imagem: "https://images.pexels.com/photos/8679373/pexels-photo-8679373.jpeg?auto=compress&w=1260&h=750&dpr=1", alt: "Copo de suco amarelo gelado com alecrim", unidades: ["recife", "salvador"] },
+  { id: 5, nome: "Canjica junina", descricao: "Item sazonal do período junino.", preco: 11.9, imagem: "https://res.cloudinary.com/dksk8tufd/image/upload/f_auto,q_auto,c_limit,w_1280/v1790402615/sustainbite/recipes/br-canjica-caipira.jpg", alt: "Canjica cremosa com canela servida em caneca", unidades: ["recife"], sazonal: true }
 ];
 
 const selectUnidade = document.querySelector("#unidade");
