@@ -233,6 +233,14 @@ button:disabled {
   margin-top: 12px;
 }
 
+#listaAuditoria {
+  padding-left: 20px;
+}
+
+#listaAuditoria li {
+  margin-bottom: 8px;
+}
+
 footer {
   padding: 16px;
   text-align: center;

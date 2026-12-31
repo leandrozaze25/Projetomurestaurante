@@ -58,6 +58,12 @@ const mensagemStatus = document.querySelector("#mensagemStatus");
 const filaPedidos = document.querySelector("#filaPedidos");
 const motivoCancelamento = document.querySelector("#motivoCancelamento");
 const mensagemCozinha = document.querySelector("#mensagemCozinha");
+const indicadoresUnidades = document.querySelector("#indicadoresUnidades");
+const unidadeGerente = document.querySelector("#unidadeGerente");
+const disponibilidadeItens = document.querySelector("#disponibilidadeItens");
+const promocaoCuscuz = document.querySelector("#promocaoCuscuz");
+const mensagemGerente = document.querySelector("#mensagemGerente");
+const listaAuditoria = document.querySelector("#listaAuditoria");
 
 // Carrinho guarda só id e quantidade. Nome e preço vêm da lista de itens.
 let carrinho = [];
@@ -75,6 +81,16 @@ const rotulosStatus = {
   cancelado: "Cancelado"
 };
 const ordemStatus = ["recebido", "preparo", "pronto", "retirado"];
+const indicadores = {
+  recife: { pedidos: 128, vendas: 3420.5, cancelamentos: 3, descontos: 214.8 },
+  fortaleza: { pedidos: 96, vendas: 2518.2, cancelamentos: 2, descontos: 132.4 },
+  salvador: { pedidos: 74, vendas: 1789.9, cancelamentos: 5, descontos: 98.7 }
+};
+let auditoria = [
+  { usuario: "gerente.recife", acao: "Desconto de campanha aplicado", motivo: "Promoção café da manhã", quando: "hoje, 07:42" },
+  { usuario: "atendente.fortaleza", acao: "Pedido RN-0987 cancelado", motivo: "Cliente desistiu", quando: "hoje, 08:15" },
+  { usuario: "gerente.salvador", acao: "Item marcado indisponível", motivo: "Cozinha reduzida sem tapioca", quando: "hoje, 09:03" }
+];
 let fila = [
   { codigo: "RN-1024", unidade: "Recife - Matriz", canal: "totem", retirada: "balcao", itens: ["1x Tapioca de carne seca"], total: 22.9, status: "preparo", observacao: "" },
   { codigo: "RN-1025", unidade: "Recife - Matriz", canal: "app", retirada: "rapida", itens: ["1x Cuscuz recheado", "1x Suco de cajá"], total: 27.8, status: "pronto", observacao: "Pouco açúcar no suco" }
@@ -85,9 +101,11 @@ function formatarPreco(valor) {
 }
 
 function carregarUnidades() {
-  selectUnidade.innerHTML = unidades
+  const opcoes = unidades
     .map((unidade) => `<option value="${unidade.id}">${unidade.nome}</option>`)
     .join("");
+  selectUnidade.innerHTML = opcoes;
+  unidadeGerente.innerHTML = opcoes;
 }
 
 function mostrarCardapio() {
@@ -154,10 +172,22 @@ function calcularSubtotal() {
   }, 0);
 }
 
+function calcularDesconto() {
+  if (!promocaoCuscuz.checked) return 0;
+  const linha = carrinho.find((item) => item.id === 1);
+  if (!linha) return 0;
+  const cuscuz = itens.find((item) => item.id === 1);
+  return cuscuz.preco * linha.quantidade * 0.1;
+}
+
+function calcularTotal() {
+  return calcularSubtotal() - calcularDesconto();
+}
+
 function mostrarCarrinho() {
   const quantidadeTotal = carrinho.reduce((soma, linha) => soma + linha.quantidade, 0);
   const subtotal = calcularSubtotal();
-  const desconto = 0;
+  const desconto = calcularDesconto();
   const total = subtotal - desconto;
 
   botaoCarrinho.textContent = `Carrinho (${quantidadeTotal})`;
@@ -203,7 +233,7 @@ function tipoClienteEscolhido() {
 
 function atualizarIdentificacao() {
   const tipo = tipoClienteEscolhido();
-  const pontosDoPedido = Math.floor(calcularSubtotal());
+  const pontosDoPedido = Math.floor(calcularTotal());
   formularioConta.hidden = tipo !== "conta";
 
   if (tipo === "visitante") {
@@ -275,7 +305,7 @@ function atualizarPagamento() {
   } else if (!identificacaoPronta()) {
     resumoPagamento.textContent = "Entre ou crie uma conta de teste, ou continue como visitante, para liberar o pagamento.";
   } else {
-    resumoPagamento.textContent = `Unidade ${unidade.nome}. Total ${formatarPreco(calcularSubtotal())} via ${forma === "pix" ? "Pix" : "cartão"}.`;
+    resumoPagamento.textContent = `Unidade ${unidade.nome}. Total ${formatarPreco(calcularTotal())} via ${forma === "pix" ? "Pix" : "cartão"}.`;
   }
 
   botaoPagar.disabled = pagamentoEmProcessamento || carrinho.length === 0 || !identificacaoPronta();
@@ -319,7 +349,7 @@ function processarPagamento() {
     if (resultado === "aprovado") {
       pedidoPago = true;
       codigoPedidoAtual = `RN-${Math.floor(1000 + Math.random() * 9000)}`;
-      const pontos = Math.floor(calcularSubtotal());
+      const pontos = Math.floor(calcularTotal());
       const pontuou = tipoClienteEscolhido() === "conta" && clienteLogado && consentimentoFidelidade.checked;
       mensagemPagamento.textContent = "Pagamento aprovado pelo serviço externo. Pedido liberado para a cozinha.";
       mensagemConfirmacao.textContent = pontuou
@@ -354,6 +384,7 @@ function criarPedidoAtual(codigo) {
   const unidade = unidades.find((item) => item.id === selectUnidade.value);
   pedidoAtual = {
     codigo,
+    unidadeId: unidade.id,
     unidade: unidade.nome,
     canal: selectCanal.value,
     retirada: selectRetirada.value,
@@ -361,11 +392,15 @@ function criarPedidoAtual(codigo) {
       const item = itens.find((produto) => produto.id === linha.id);
       return `${linha.quantidade}x ${item.nome}`;
     }),
-    total: calcularSubtotal(),
+    total: calcularTotal(),
     status: "recebido",
     observacao: observacaoPedido.value.trim()
   };
   fila = [pedidoAtual, ...fila];
+  indicadores[pedidoAtual.unidadeId].pedidos += 1;
+  indicadores[pedidoAtual.unidadeId].vendas += pedidoAtual.total;
+  indicadores[pedidoAtual.unidadeId].descontos += calcularDesconto();
+  mostrarIndicadores();
   mostrarFila();
   mostrarStatusCliente();
 }
@@ -435,9 +470,73 @@ function cancelarPedidoAtual() {
   }
   pedidoAtual.status = "cancelado";
   pedidoAtual.motivoCancelamento = motivoCancelamento.value;
+  indicadores[pedidoAtual.unidadeId].cancelamentos += 1;
+  registrarAuditoria("atendente." + pedidoAtual.unidadeId, `Pedido ${pedidoAtual.codigo} cancelado`, motivoCancelamento.value);
+  mostrarIndicadores();
   mensagemCozinha.textContent = `Pedido ${pedidoAtual.codigo} cancelado. Motivo registrado: ${motivoCancelamento.value}.`;
   mostrarFila();
   mostrarStatusCliente();
+}
+
+function registrarAuditoria(usuario, acao, motivo) {
+  const agora = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  auditoria = [{ usuario, acao, motivo, quando: `hoje, ${agora}` }, ...auditoria];
+  mostrarAuditoria();
+}
+
+function mostrarIndicadores() {
+  indicadoresUnidades.innerHTML = unidades.map((unidade) => {
+    const dados = indicadores[unidade.id];
+    const ticket = dados.pedidos ? dados.vendas / dados.pedidos : 0;
+    return `
+      <article class="item">
+        <h3>${unidade.nome}</h3>
+        <p>Pedidos hoje: <strong>${dados.pedidos}</strong></p>
+        <p>Vendas: <strong>${formatarPreco(dados.vendas)}</strong></p>
+        <p>Ticket médio: <strong>${formatarPreco(ticket)}</strong></p>
+        <p>Cancelamentos: <strong>${dados.cancelamentos}</strong></p>
+        <p>Descontos: <strong>${formatarPreco(dados.descontos)}</strong></p>
+      </article>
+    `;
+  }).join("");
+}
+
+function mostrarAuditoria() {
+  listaAuditoria.innerHTML = auditoria.map((registro) => `
+    <li><strong>${registro.quando}</strong> - ${registro.usuario}: ${registro.acao}. Motivo: ${registro.motivo}.</li>
+  `).join("");
+}
+
+function mostrarDisponibilidadeGerente() {
+  const unidadeId = unidadeGerente.value;
+  disponibilidadeItens.innerHTML = itens.map((item) => `
+    <label>
+      <input type="checkbox" data-disponibilidade="${item.id}" ${item.unidades.includes(unidadeId) ? "checked" : ""}>
+      ${item.nome} disponível nesta unidade
+    </label>
+  `).join("");
+}
+
+function alterarDisponibilidade(id, disponivel) {
+  const unidadeId = unidadeGerente.value;
+  const unidade = unidades.find((item) => item.id === unidadeId);
+  const item = itens.find((produto) => produto.id === id);
+  if (!item) return;
+
+  if (disponivel && !item.unidades.includes(unidadeId)) item.unidades.push(unidadeId);
+  if (!disponivel) item.unidades = item.unidades.filter((idUnidade) => idUnidade !== unidadeId);
+
+  mensagemGerente.textContent = `${item.nome} ficou ${disponivel ? "disponível" : "indisponível"} em ${unidade.nome}.`;
+  registrarAuditoria(`gerente.${unidadeId}`, `${item.nome} ${disponivel ? "ativado" : "marcado indisponível"}`, "Ajuste local dentro do padrão da franquia");
+  limparItensIndisponiveis();
+  mostrarCardapio();
+  mostrarCarrinho();
+}
+
+function mostrarGerente() {
+  mostrarIndicadores();
+  mostrarDisponibilidadeGerente();
+  mostrarAuditoria();
 }
 
 function limparItensIndisponiveis() {
@@ -502,6 +601,21 @@ filaPedidos.addEventListener("click", (evento) => {
   if (cancelar) cancelarPedidoAtual();
 });
 
+unidadeGerente.addEventListener("change", mostrarDisponibilidadeGerente);
+
+disponibilidadeItens.addEventListener("change", (evento) => {
+  const caixa = evento.target.closest("[data-disponibilidade]");
+  if (caixa) alterarDisponibilidade(Number(caixa.dataset.disponibilidade), caixa.checked);
+});
+
+promocaoCuscuz.addEventListener("change", () => {
+  mensagemGerente.textContent = promocaoCuscuz.checked
+    ? "Promoção ativada: 10% de desconto no cuscuz recheado, visível no carrinho."
+    : "Promoção do cuscuz desativada.";
+  registrarAuditoria(`gerente.${unidadeGerente.value}`, promocaoCuscuz.checked ? "Promoção do cuscuz ativada" : "Promoção do cuscuz desativada", "Campanha local aprovada pela matriz");
+  mostrarCarrinho();
+});
+
 selectUnidade.addEventListener("change", () => {
   limparItensIndisponiveis();
   mostrarCardapio();
@@ -514,6 +628,4 @@ mostrarCarrinho();
 atualizarIdentificacao();
 atualizarPagamento();
 mostrarFila();
-
-// TODO com Leandro:
-// 1. Tela demonstrativa do gerente/matriz.
+mostrarGerente();

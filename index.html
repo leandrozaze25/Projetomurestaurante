@@ -203,12 +203,29 @@
       <p id="mensagemCozinha" aria-live="polite"></p>
     </section>
 
-    <!-- Próximas telas que vamos montar juntos no VS Code -->
-    <section class="cartao">
-      <h2>Próximos passos do protótipo</h2>
-      <ol>
-        <li>Tela demonstrativa do gerente/matriz</li>
-      </ol>
+    <!-- Tela 8: gerente da unidade e matriz -->
+    <section class="cartao" id="gerente">
+      <h2>Gerente e matriz</h2>
+      <p>Tela demonstrativa com dados fictícios para acompanhar unidades, promoções, disponibilidade e auditoria.</p>
+
+      <h3>Indicadores por unidade</h3>
+      <div id="indicadoresUnidades" class="grade-itens"></div>
+
+      <label for="unidadeGerente">Unidade que o gerente vai ajustar</label>
+      <select id="unidadeGerente"></select>
+
+      <h3>Disponibilidade do cardápio</h3>
+      <div id="disponibilidadeItens"></div>
+
+      <h3>Promoção da unidade</h3>
+      <label>
+        <input type="checkbox" id="promocaoCuscuz">
+        Ativar 10% de desconto no cuscuz recheado
+      </label>
+      <p id="mensagemGerente" aria-live="polite"></p>
+
+      <h3>Auditoria da matriz</h3>
+      <ul id="listaAuditoria"></ul>
     </section>
   </main>
 
