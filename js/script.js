@@ -64,6 +64,10 @@ const disponibilidadeItens = document.querySelector("#disponibilidadeItens");
 const promocaoCuscuz = document.querySelector("#promocaoCuscuz");
 const mensagemGerente = document.querySelector("#mensagemGerente");
 const listaAuditoria = document.querySelector("#listaAuditoria");
+const feedback = document.querySelector("#feedback");
+const botoesNavegacao = document.querySelectorAll("[data-ir]");
+const telas = document.querySelectorAll("[data-tela]");
+const botaoNovoPedido = document.querySelector("#botaoNovoPedido");
 
 // Carrinho guarda só id e quantidade. Nome e preço vêm da lista de itens.
 let carrinho = [];
@@ -98,6 +102,23 @@ let fila = [
 
 function formatarPreco(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+let feedbackTimeout = null;
+
+function mostrarFeedback(mensagem) {
+  feedback.textContent = mensagem;
+  feedback.hidden = false;
+  clearTimeout(feedbackTimeout);
+  feedbackTimeout = setTimeout(() => { feedback.hidden = true; }, 3600);
+}
+
+function mostrarTela(nome) {
+  telas.forEach((tela) => { tela.hidden = tela.dataset.tela !== nome; });
+  botoesNavegacao.forEach((botao) => {
+    botao.classList.toggle("ativo", botao.dataset.ir === nome);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function carregarUnidades() {
@@ -146,6 +167,7 @@ function adicionarAoCarrinho(id) {
 
   mensagemCarrinho.textContent = `${item.nome} foi adicionado ao carrinho.`;
   mostrarCarrinho();
+  mostrarFeedback(`${item.nome} adicionado. Toque em Carrinho para revisar.`);
 }
 
 function alterarQuantidade(id, mudanca) {
@@ -194,7 +216,7 @@ function mostrarCarrinho() {
   subtotalElemento.textContent = formatarPreco(subtotal);
   descontoElemento.textContent = formatarPreco(desconto);
   totalElemento.textContent = formatarPreco(total);
-  botaoContinuar.disabled = carrinho.length === 0;
+  botaoContinuar.disabled = false;
 
   if (carrinho.length === 0) {
     listaCarrinho.innerHTML = "";
@@ -239,7 +261,7 @@ function atualizarIdentificacao() {
   if (tipo === "visitante") {
     resumoIdentificacao.textContent = "Você está pedindo como visitante.";
     avisoPontos.textContent = "Aviso: pedido como visitante não acumula pontos de fidelidade e não fica no histórico.";
-    botaoPagamento.disabled = carrinho.length === 0;
+    botaoPagamento.disabled = false;
     atualizarPagamento();
     return;
   }
@@ -247,7 +269,7 @@ function atualizarIdentificacao() {
   if (!clienteLogado) {
     resumoIdentificacao.textContent = "Entre ou crie uma conta de teste para acumular pontos.";
     avisoPontos.textContent = `Com conta e consentimento de fidelidade, este pedido renderia ${pontosDoPedido} pontos após o pagamento aprovado.`;
-    botaoPagamento.disabled = true;
+    botaoPagamento.disabled = false;
     atualizarPagamento();
     return;
   }
@@ -256,7 +278,7 @@ function atualizarIdentificacao() {
   avisoPontos.textContent = consentimentoFidelidade.checked
     ? `Você vai acumular ${pontosDoPedido} pontos neste pedido após o pagamento aprovado.`
     : "Você está logado, mas não autorizou a fidelidade. Sem esse consentimento, este pedido não acumula pontos.";
-  botaoPagamento.disabled = carrinho.length === 0;
+  botaoPagamento.disabled = false;
   atualizarPagamento();
 }
 
@@ -267,6 +289,7 @@ function entrarOuCriarConta() {
 
   if (!nome || !email.includes("@") || senha.length < 4) {
     mensagemLogin.textContent = "Preencha nome, e-mail válido e uma senha de teste com pelo menos 4 caracteres.";
+    mostrarFeedback("Confira nome, e-mail e senha de teste.");
     clienteLogado = null;
     atualizarIdentificacao();
     return;
@@ -275,6 +298,7 @@ function entrarOuCriarConta() {
   clienteLogado = { nome, email };
   senhaCliente.value = "";
   mensagemLogin.textContent = "Conta de teste ativada nesta tela. Nenhum dado foi enviado ou guardado.";
+  mostrarFeedback(`Olá, ${nome}. Conta de teste ativada.`);
   atualizarIdentificacao();
 }
 
@@ -295,8 +319,8 @@ function atualizarPagamento() {
 
   if (pedidoPago) {
     resumoPagamento.textContent = `Pedido ${codigoPedidoAtual} pago e liberado para a cozinha.`;
-    botaoPagar.disabled = true;
-    botaoPagar.textContent = "Pagamento já aprovado";
+    botaoPagar.disabled = false;
+    botaoPagar.textContent = "Pagamento já aprovado - ver pedido";
     return;
   }
 
@@ -308,7 +332,7 @@ function atualizarPagamento() {
     resumoPagamento.textContent = `Unidade ${unidade.nome}. Total ${formatarPreco(calcularTotal())} via ${forma === "pix" ? "Pix" : "cartão"}.`;
   }
 
-  botaoPagar.disabled = pagamentoEmProcessamento || carrinho.length === 0 || !identificacaoPronta();
+  botaoPagar.disabled = pagamentoEmProcessamento;
   botaoPagar.textContent = pagamentoEmProcessamento
     ? "Aguardando retorno do serviço externo..."
     : "Enviar ao serviço externo de pagamento";
@@ -322,10 +346,19 @@ function validarCartaoTeste() {
 }
 
 function processarPagamento() {
-  if (pagamentoEmProcessamento || pedidoPago) return;
+  if (pagamentoEmProcessamento) return;
+  if (pedidoPago) {
+    mostrarTela("pedido");
+    mostrarFeedback("Este pedido já foi pago. Mostrando o acompanhamento.");
+    return;
+  }
 
   if (carrinho.length === 0 || !identificacaoPronta()) {
-    mensagemPagamento.textContent = "Confira o carrinho e a identificação antes de pagar.";
+    mensagemPagamento.textContent = carrinho.length === 0
+      ? "Seu carrinho está vazio. Adicione um item no cardápio antes de pagar."
+      : "Falta concluir a identificação: continue como visitante ou entre na conta de teste.";
+    mostrarFeedback(mensagemPagamento.textContent);
+    mostrarTela(carrinho.length === 0 ? "cardapio" : "identificacao");
     atualizarPagamento();
     return;
   }
@@ -333,6 +366,7 @@ function processarPagamento() {
   const forma = formaPagamentoEscolhida();
   if (forma === "cartao" && !validarCartaoTeste()) {
     mensagemPagamento.textContent = "Confira os dados fictícios do cartão: número com pelo menos 12 dígitos, validade MM/AA e CVV com 3 dígitos.";
+    mostrarFeedback("Confira os dados fictícios do cartão.");
     return;
   }
 
@@ -357,25 +391,28 @@ function processarPagamento() {
         : "Pagamento aprovado. Pedido sem acúmulo de pontos, conforme a identificação e o consentimento escolhidos.";
       codigoRetirada.textContent = codigoPedidoAtual;
       statusPedido.textContent = "Recebido";
-      secaoConfirmacao.hidden = false;
       criarPedidoAtual(codigoPedidoAtual);
       numeroCartao.value = "";
       validadeCartao.value = "";
       cvvCartao.value = "";
+      mostrarTela("pedido");
+      mostrarFeedback("Pagamento aprovado. Pedido liberado para a cozinha.");
       atualizarPagamento();
-      secaoConfirmacao.scrollIntoView({ behavior: "smooth" });
       return;
     }
 
     if (resultado === "recusado") {
       mensagemPagamento.textContent = "Pagamento recusado pelo serviço externo. O pedido não foi para a cozinha. Confira os dados ou troque a forma de pagamento e tente novamente, sem duplicar o pedido.";
     } else if (resultado === "expirado") {
-      codigoPix.textContent = `PIX-TESTE-RAIZES-${Math.floor(1000 + Math.random() * 9000)}`;
-      mensagemPagamento.textContent = "Pix expirado ou não confirmado. Geramos um novo código fictício. O pedido continua aguardando pagamento e não foi duplicado.";
+      if (forma === "pix") codigoPix.textContent = `PIX-TESTE-RAIZES-${Math.floor(1000 + Math.random() * 9000)}`;
+      mensagemPagamento.textContent = forma === "pix"
+        ? "Pix expirado ou não confirmado. Geramos um novo código fictício. O pedido continua aguardando pagamento e não foi duplicado."
+        : "Pagamento não confirmado pelo serviço externo. Confira e tente novamente, sem duplicar o pedido.";
     } else {
       mensagemPagamento.textContent = "Falha de comunicação com o serviço externo. Não foi possível confirmar agora. Tente novamente; o sistema impede pedido e cobrança duplicados.";
     }
 
+    mostrarFeedback(mensagemPagamento.textContent);
     atualizarPagamento();
   }, 900);
 }
@@ -458,6 +495,7 @@ function avancarStatus(codigo) {
   if (indice < 0 || indice >= ordemStatus.length - 1) return;
   pedido.status = ordemStatus[indice + 1];
   mensagemCozinha.textContent = `Pedido ${pedido.codigo} atualizado para ${rotulosStatus[pedido.status]}.`;
+  mostrarFeedback(mensagemCozinha.textContent);
   mostrarFila();
   mostrarStatusCliente();
 }
@@ -466,6 +504,7 @@ function cancelarPedidoAtual() {
   if (!pedidoAtual || ["retirado", "cancelado"].includes(pedidoAtual.status)) return;
   if (!motivoCancelamento.value) {
     mensagemCozinha.textContent = "Selecione o motivo do cancelamento para registrar na auditoria.";
+    mostrarFeedback(mensagemCozinha.textContent);
     return;
   }
   pedidoAtual.status = "cancelado";
@@ -474,6 +513,7 @@ function cancelarPedidoAtual() {
   registrarAuditoria("atendente." + pedidoAtual.unidadeId, `Pedido ${pedidoAtual.codigo} cancelado`, motivoCancelamento.value);
   mostrarIndicadores();
   mensagemCozinha.textContent = `Pedido ${pedidoAtual.codigo} cancelado. Motivo registrado: ${motivoCancelamento.value}.`;
+  mostrarFeedback(mensagemCozinha.textContent);
   mostrarFila();
   mostrarStatusCliente();
 }
@@ -527,6 +567,7 @@ function alterarDisponibilidade(id, disponivel) {
   if (!disponivel) item.unidades = item.unidades.filter((idUnidade) => idUnidade !== unidadeId);
 
   mensagemGerente.textContent = `${item.nome} ficou ${disponivel ? "disponível" : "indisponível"} em ${unidade.nome}.`;
+  mostrarFeedback(mensagemGerente.textContent);
   registrarAuditoria(`gerente.${unidadeId}`, `${item.nome} ${disponivel ? "ativado" : "marcado indisponível"}`, "Ajuste local dentro do padrão da franquia");
   limparItensIndisponiveis();
   mostrarCardapio();
@@ -567,12 +608,26 @@ listaCarrinho.addEventListener("click", (evento) => {
   if (remover) removerDoCarrinho(Number(remover.dataset.remover));
 });
 
-botaoCarrinho.addEventListener("click", () => {
-  document.querySelector("#carrinho").scrollIntoView({ behavior: "smooth" });
+botaoCarrinho.addEventListener("click", () => mostrarTela("carrinho"));
+
+botoesNavegacao.forEach((botao) => {
+  botao.addEventListener("click", () => {
+    mostrarTela(botao.dataset.ir);
+    if (botao.dataset.ir === "pedido" && !pedidoAtual) {
+      mostrarFeedback("Nenhum pedido pago ainda.");
+    }
+  });
 });
 
 botaoContinuar.addEventListener("click", () => {
-  document.querySelector("#identificacao").scrollIntoView({ behavior: "smooth" });
+  if (carrinho.length === 0) {
+    mensagemCarrinho.textContent = "Seu carrinho está vazio. Adicione pelo menos um item para seguir.";
+    mostrarFeedback("Adicione um item no cardápio para seguir.");
+    mostrarTela("cardapio");
+    return;
+  }
+  mostrarTela("identificacao");
+  mostrarFeedback("Carrinho revisado. Agora escolha visitante ou conta.");
 });
 
 opcoesTipoCliente.forEach((opcao) => {
@@ -584,8 +639,19 @@ consentimentoFidelidade.addEventListener("change", atualizarIdentificacao);
 consentimentoCampanhas.addEventListener("change", atualizarIdentificacao);
 
 botaoPagamento.addEventListener("click", () => {
+  if (carrinho.length === 0) {
+    mostrarFeedback("Seu carrinho está vazio. Adicione um item primeiro.");
+    mostrarTela("cardapio");
+    return;
+  }
+  if (!identificacaoPronta()) {
+    mensagemLogin.textContent = "Entre ou crie a conta de teste para seguir, ou volte para a opção visitante.";
+    mostrarFeedback("Falta entrar na conta de teste ou escolher visitante.");
+    return;
+  }
   atualizarPagamento();
-  document.querySelector("#pagamento").scrollIntoView({ behavior: "smooth" });
+  mostrarTela("pagamento");
+  mostrarFeedback("Identificação concluída. Escolha Pix ou cartão.");
 });
 
 opcoesFormaPagamento.forEach((opcao) => {
@@ -616,6 +682,24 @@ promocaoCuscuz.addEventListener("change", () => {
   mostrarCarrinho();
 });
 
+botaoNovoPedido.addEventListener("click", () => {
+  carrinho = [];
+  pedidoPago = false;
+  pedidoAtual = null;
+  codigoPedidoAtual = null;
+  observacaoPedido.value = "";
+  resultadoSimulado.value = "aprovado";
+  mensagemConfirmacao.textContent = "Nenhum pedido pago ainda. Monte o carrinho e conclua o pagamento simulado.";
+  codigoRetirada.textContent = "-";
+  statusPedido.textContent = "Aguardando pagamento";
+  mensagemStatus.textContent = "";
+  mensagemPagamento.textContent = "Pedido aguardando pagamento. Ele só vai para a cozinha depois da aprovação.";
+  mostrarCarrinho();
+  atualizarPagamento();
+  mostrarTela("cardapio");
+  mostrarFeedback("Novo pedido iniciado. Escolha os itens no cardápio.");
+});
+
 selectUnidade.addEventListener("change", () => {
   limparItensIndisponiveis();
   mostrarCardapio();
@@ -629,3 +713,4 @@ atualizarIdentificacao();
 atualizarPagamento();
 mostrarFila();
 mostrarGerente();
+mostrarTela("cardapio");

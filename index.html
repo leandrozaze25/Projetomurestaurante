@@ -4,20 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Raízes do Nordeste</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
 </head>
 <body>
   <header class="topo">
-    <div>
-      <p class="marca">Raízes do Nordeste</p>
-      <p class="subtitulo">Comida nordestina com rapidez</p>
+    <div class="topo-conteudo">
+      <div>
+        <p class="marca">Raízes do Nordeste</p>
+        <p class="subtitulo">Sabores do Nordeste, pedido sem fila</p>
+      </div>
+      <button type="button" id="botaoCarrinho">Carrinho (0)</button>
     </div>
-    <button type="button" id="botaoCarrinho">Carrinho (0)</button>
+    <nav class="navegacao" aria-label="Etapas do protótipo">
+      <button type="button" data-ir="cardapio">Cardápio</button>
+      <button type="button" data-ir="carrinho">Carrinho</button>
+      <button type="button" data-ir="identificacao">Identificação</button>
+      <button type="button" data-ir="pagamento">Pagamento</button>
+      <button type="button" data-ir="pedido">Pedido</button>
+      <button type="button" data-ir="cozinha">Cozinha</button>
+      <button type="button" data-ir="gerente">Gerente</button>
+    </nav>
   </header>
+  <p id="feedback" class="feedback" aria-live="polite" hidden></p>
 
   <main>
     <!-- Tela 1: escolha da unidade e do canal -->
-    <section class="cartao" id="inicio">
+    <section class="cartao tela" data-tela="cardapio" id="inicio">
       <h1>Escolha a unidade</h1>
       <p>O cardápio muda conforme a unidade. Alguns itens são sazonais ou só existem onde há cozinha completa.</p>
 
@@ -34,14 +46,14 @@
     </section>
 
     <!-- Tela 2: cardápio dinâmico por unidade -->
-    <section class="cartao" id="cardapio">
+    <section class="cartao tela" data-tela="cardapio" id="cardapio">
       <h2>Cardápio da unidade</h2>
       <p id="avisoUnidade"></p>
       <div id="listaItens" class="grade-itens"></div>
     </section>
 
     <!-- Tela 3: carrinho e revisão do pedido -->
-    <section class="cartao" id="carrinho">
+    <section class="cartao tela" data-tela="carrinho" id="carrinho">
       <h2>Carrinho</h2>
       <p id="mensagemCarrinho" aria-live="polite">Seu carrinho está vazio.</p>
       <div id="listaCarrinho"></div>
@@ -61,11 +73,14 @@
         <p class="total"><span>Total</span><strong id="total">R$ 0,00</strong></p>
       </div>
 
-      <button type="button" id="botaoContinuar" disabled>Continuar para identificação</button>
+      <div class="acoes-tela">
+        <button type="button" class="botao-secundario" data-ir="cardapio">Voltar ao cardápio</button>
+        <button type="button" id="botaoContinuar">Seguir para identificação</button>
+      </div>
     </section>
 
     <!-- Tela 4: visitante ou login, fidelidade e LGPD -->
-    <section class="cartao" id="identificacao">
+    <section class="cartao tela" data-tela="identificacao" id="identificacao">
       <h2>Como você quer continuar?</h2>
       <p id="resumoIdentificacao">Escolha uma opção para seguir para o pagamento.</p>
 
@@ -115,11 +130,14 @@
       </fieldset>
 
       <p id="avisoPontos" class="aviso-pontos" aria-live="polite"></p>
-      <button type="button" id="botaoPagamento" disabled>Continuar para pagamento</button>
+      <div class="acoes-tela">
+        <button type="button" class="botao-secundario" data-ir="carrinho">Voltar ao carrinho</button>
+        <button type="button" id="botaoPagamento">Seguir para pagamento</button>
+      </div>
     </section>
 
     <!-- Tela 5: pagamento externo simulado -->
-    <section class="cartao" id="pagamento">
+    <section class="cartao tela" data-tela="pagamento" id="pagamento">
       <h2>Pagamento</h2>
       <p id="resumoPagamento">Complete o carrinho e a identificação para pagar.</p>
       <p class="aviso">O pagamento é processado por um serviço externo simulado. Nenhum dado real é pedido, enviado ou guardado.</p>
@@ -169,15 +187,18 @@
       </select>
 
       <p id="mensagemPagamento" class="aviso-pontos" aria-live="polite">Pedido aguardando pagamento. Ele só vai para a cozinha depois da aprovação.</p>
-      <button type="button" id="botaoPagar" disabled>Enviar ao serviço externo de pagamento</button>
+      <div class="acoes-tela">
+        <button type="button" class="botao-secundario" data-ir="identificacao">Voltar</button>
+        <button type="button" id="botaoPagar">Pagar agora (simulação)</button>
+      </div>
     </section>
 
     <!-- Tela 6: confirmação e acompanhamento do pedido -->
-    <section class="cartao" id="confirmacao" hidden>
+    <section class="cartao tela" data-tela="pedido" id="confirmacao">
       <h2>Pedido confirmado</h2>
-      <p id="mensagemConfirmacao"></p>
-      <p><strong>Código de retirada:</strong> <span id="codigoRetirada"></span></p>
-      <p><strong>Status:</strong> <span id="statusPedido">Recebido</span></p>
+      <p id="mensagemConfirmacao">Nenhum pedido pago ainda. Monte o carrinho e conclua o pagamento simulado.</p>
+      <p><strong>Código de retirada:</strong> <span id="codigoRetirada">-</span></p>
+      <p><strong>Status:</strong> <span id="statusPedido">Aguardando pagamento</span></p>
       <ol class="linha-status" id="linhaStatus">
         <li data-status="recebido">Recebido</li>
         <li data-status="preparo">Em preparo</li>
@@ -185,10 +206,14 @@
         <li data-status="retirado">Retirado</li>
       </ol>
       <p id="mensagemStatus" aria-live="polite"></p>
+      <div class="acoes-tela">
+        <button type="button" class="botao-secundario" data-ir="cozinha">Ver fila da cozinha</button>
+        <button type="button" id="botaoNovoPedido">Fazer novo pedido</button>
+      </div>
     </section>
 
     <!-- Tela 7: fila da cozinha e do atendente -->
-    <section class="cartao" id="cozinha">
+    <section class="cartao tela" data-tela="cozinha" id="cozinha">
       <h2>Cozinha e atendente</h2>
       <p>Fila demonstrativa da unidade. Só entram pedidos com pagamento aprovado.</p>
       <div id="filaPedidos"></div>
@@ -204,7 +229,7 @@
     </section>
 
     <!-- Tela 8: gerente da unidade e matriz -->
-    <section class="cartao" id="gerente">
+    <section class="cartao tela" data-tela="gerente" id="gerente">
       <h2>Gerente e matriz</h2>
       <p>Tela demonstrativa com dados fictícios para acompanhar unidades, promoções, disponibilidade e auditoria.</p>
 
@@ -233,6 +258,6 @@
     <p>Protótipo acadêmico com dados fictícios. Nenhum pagamento real é realizado.</p>
   </footer>
 
-  <script src="js/script.js"></script>
+  <script src="js/script.js?v=2"></script>
 </body>
 </html>
