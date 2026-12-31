@@ -68,6 +68,9 @@ const feedback = document.querySelector("#feedback");
 const botoesNavegacao = document.querySelectorAll("[data-ir]");
 const telas = document.querySelectorAll("[data-tela]");
 const botaoNovoPedido = document.querySelector("#botaoNovoPedido");
+const botoesCanal = document.querySelectorAll("[data-canal]");
+const descricaoCanal = document.querySelector("#descricaoCanal");
+const subtituloCanal = document.querySelector("#subtituloCanal");
 
 // Carrinho guarda só id e quantidade. Nome e preço vêm da lista de itens.
 let carrinho = [];
@@ -119,6 +122,51 @@ function mostrarTela(nome) {
     botao.classList.toggle("ativo", botao.dataset.ir === nome);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+const textosCanal = {
+  app: {
+    subtitulo: "Aplicativo: peça pelo celular e retire sem fila",
+    descricao: "Modo aplicativo: tela estreita de celular, jornada rápida e retirada rápida como padrão.",
+    feedback: "Modo aplicativo ativado: layout de celular."
+  },
+  web: {
+    subtitulo: "Web: cardápio amplo no computador",
+    descricao: "Modo web: tela larga de computador, cardápio em três colunas e mais espaço para comparar itens.",
+    feedback: "Modo web ativado: layout largo de computador."
+  },
+  totem: {
+    subtitulo: "Totem da loja: toque nos botões grandes",
+    descricao: "Modo totem: letras e botões bem grandes para usar em pé na loja, com retirada no balcão como padrão.",
+    feedback: "Modo totem ativado: botões e letras grandes."
+  },
+  balcao: {
+    subtitulo: "Balcão: atendimento assistido pela equipe",
+    descricao: "Modo balcão: visão do atendente, com acesso à cozinha e ao gerente/matriz.",
+    feedback: "Modo balcão ativado: telas da equipe liberadas."
+  }
+};
+
+function aplicarCanal(canal, avisar = true) {
+  const texto = textosCanal[canal] || textosCanal.app;
+  selectCanal.value = canal;
+  document.body.className = `canal-${canal}`;
+  subtituloCanal.textContent = texto.subtitulo;
+  descricaoCanal.textContent = texto.descricao;
+  botoesCanal.forEach((botao) => {
+    botao.classList.toggle("ativo", botao.dataset.canal === canal);
+    botao.setAttribute("aria-pressed", botao.dataset.canal === canal ? "true" : "false");
+  });
+  botoesNavegacao.forEach((botao) => {
+    if (botao.hasAttribute("data-interno")) botao.hidden = canal !== "balcao";
+  });
+
+  if (canal === "totem" || canal === "balcao") selectRetirada.value = "balcao";
+  if (canal === "app" || canal === "web") selectRetirada.value = "rapida";
+
+  const telaInternaAberta = [...telas].some((tela) => !tela.hidden && ["cozinha", "gerente"].includes(tela.dataset.tela));
+  if (canal !== "balcao" && telaInternaAberta) mostrarTela("cardapio");
+  if (avisar) mostrarFeedback(texto.feedback);
 }
 
 function carregarUnidades() {
@@ -700,6 +748,12 @@ botaoNovoPedido.addEventListener("click", () => {
   mostrarFeedback("Novo pedido iniciado. Escolha os itens no cardápio.");
 });
 
+botoesCanal.forEach((botao) => {
+  botao.addEventListener("click", () => aplicarCanal(botao.dataset.canal));
+});
+
+selectCanal.addEventListener("change", () => aplicarCanal(selectCanal.value));
+
 selectUnidade.addEventListener("change", () => {
   limparItensIndisponiveis();
   mostrarCardapio();
@@ -713,4 +767,5 @@ atualizarIdentificacao();
 atualizarPagamento();
 mostrarFila();
 mostrarGerente();
+aplicarCanal(selectCanal.value, false);
 mostrarTela("cardapio");

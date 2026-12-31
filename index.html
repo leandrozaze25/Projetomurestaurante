@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Raízes do Nordeste</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
-<body>
+<body class="canal-app">
   <header class="topo">
     <div class="topo-conteudo">
       <div>
         <p class="marca">Raízes do Nordeste</p>
-        <p class="subtitulo">Sabores do Nordeste, pedido sem fila</p>
+        <p class="subtitulo" id="subtituloCanal">Aplicativo: peça pelo celular e retire sem fila</p>
       </div>
       <button type="button" id="botaoCarrinho">Carrinho (0)</button>
     </div>
@@ -21,8 +21,8 @@
       <button type="button" data-ir="identificacao">Identificação</button>
       <button type="button" data-ir="pagamento">Pagamento</button>
       <button type="button" data-ir="pedido">Pedido</button>
-      <button type="button" data-ir="cozinha">Cozinha</button>
-      <button type="button" data-ir="gerente">Gerente</button>
+      <button type="button" data-ir="cozinha" data-interno>Cozinha</button>
+      <button type="button" data-ir="gerente" data-interno>Gerente</button>
     </nav>
   </header>
   <p id="feedback" class="feedback" aria-live="polite" hidden></p>
@@ -36,13 +36,20 @@
       <label for="unidade">Unidade</label>
       <select id="unidade"></select>
 
-      <label for="canal">Como você está pedindo?</label>
-      <select id="canal">
+      <p class="rotulo-canal">Como você está pedindo?</p>
+      <div class="seletor-canal" role="group" aria-label="Escolher canal de atendimento">
+        <button type="button" data-canal="app">Aplicativo</button>
+        <button type="button" data-canal="web">Web</button>
+        <button type="button" data-canal="totem">Totem da loja</button>
+        <button type="button" data-canal="balcao">Balcão</button>
+      </div>
+      <select id="canal" class="somente-leitor" aria-label="Canal de atendimento">
         <option value="app">Aplicativo</option>
         <option value="web">Web</option>
         <option value="totem">Totem da loja</option>
         <option value="balcao">Balcão</option>
       </select>
+      <p id="descricaoCanal" class="descricao-canal"></p>
     </section>
 
     <!-- Tela 2: cardápio dinâmico por unidade -->
@@ -258,6 +265,6 @@
     <p>Protótipo acadêmico com dados fictícios. Nenhum pagamento real é realizado.</p>
   </footer>
 
-  <script src="js/script.js?v=2"></script>
+  <script src="js/script.js?v=3"></script>
 </body>
 </html>
