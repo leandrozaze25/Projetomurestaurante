@@ -1,0 +1,103 @@
+/* Mobile-first: primeiro celular, depois telas maiores. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #fff8ef;
+  color: #2b2118;
+}
+
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #7a2e12;
+  color: #fff;
+}
+
+.marca {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: bold;
+}
+
+.subtitulo { margin: 4px 0 0; }
+
+main {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.cartao {
+  background: #fff;
+  border: 1px solid #ead9c8;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin: 14px 0 6px;
+}
+
+select, button {
+  font: inherit;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #b99b82;
+  border-radius: 10px;
+  background: #fff;
+}
+
+button {
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 16px;
+  background: #f2b705;
+  color: #2b2118;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #ddd;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.grade-itens {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.item {
+  border: 1px solid #ead9c8;
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.item h3 { margin: 0 0 6px; }
+.preco { font-weight: bold; }
+.indisponivel { color: #9b1c1c; font-weight: bold; }
+
+footer {
+  padding: 16px;
+  text-align: center;
+  color: #6b5847;
+}
+
+/* Desktop e totem: mais colunas, botões continuam grandes para toque. */
+@media (min-width: 720px) {
+  .grade-itens { grid-template-columns: repeat(3, 1fr); }
+  select { max-width: 520px; }
+}

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Raízes do Nordeste</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <div>
+      <p class="marca">Raízes do Nordeste</p>
+      <p class="subtitulo">Comida nordestina com rapidez</p>
+    </div>
+    <button type="button" id="botaoCarrinho">Carrinho (0)</button>
+  </header>
+
+  <main>
+    <!-- Tela 1: escolha da unidade e do canal -->
+    <section class="cartao" id="inicio">
+      <h1>Escolha a unidade</h1>
+      <p>O cardápio muda conforme a unidade. Alguns itens são sazonais ou só existem onde há cozinha completa.</p>
+
+      <label for="unidade">Unidade</label>
+      <select id="unidade"></select>
+
+      <label for="canal">Como você está pedindo?</label>
+      <select id="canal">
+        <option value="app">Aplicativo</option>
+        <option value="web">Web</option>
+        <option value="totem">Totem da loja</option>
+        <option value="balcao">Balcão</option>
+      </select>
+    </section>
+
+    <!-- Tela 2: cardápio dinâmico por unidade -->
+    <section class="cartao" id="cardapio">
+      <h2>Cardápio da unidade</h2>
+      <p id="avisoUnidade"></p>
+      <div id="listaItens" class="grade-itens"></div>
+    </section>
+
+    <!-- Próximas telas que vamos montar juntos no VS Code -->
+    <section class="cartao">
+      <h2>Próximos passos do protótipo</h2>
+      <ol>
+        <li>Carrinho e revisão do pedido</li>
+        <li>Visitante ou login, com aviso de pontos</li>
+        <li>Consentimento LGPD</li>
+        <li>Pagamento simulado por Pix e cartão</li>
+        <li>Status do pedido e código de retirada</li>
+        <li>Tela demonstrativa do gerente/matriz</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>Protótipo acadêmico com dados fictícios. Nenhum pagamento real é realizado.</p>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
